@@ -1,8 +1,8 @@
-# ai-setup : agents IA locaux sur Windows
+Agents IA locaux sur Windows et docker
 
 Environnement d'agents IA 100 % local : un modèle Ollama sur GPU, Docker pour l'isolation, et deux agents (Claude Code et OpenClaw) qui ne voient que les dossiers autorisés.
 
-> Ce dépôt décrit un état réel, avec ses limites. Il ne prétend pas que tout est opérationnel.
+> Ce dépôt décrit un état réel, avec ses limites. Il ne prétend pas que tout est opérationnel mais montre la possibilité d'exécuter un environnent local avec seulement une RTX 5070 12Gig de VRAM dans un PC avec 32Gig de RAM.
 
 ## 1. Architecture
 
@@ -222,11 +222,3 @@ docker compose exec openclaw-gateway node dist/index.js models status
 | Obsidian (navigateur) | Validé | Les changements faits sous Windows exigent un rechargement |
 | OpenClaw : TUI, modèle, lecture/écriture | En cours | Compaction et actions non exécutées : comportement instable |
 | Streamlit depuis Windows | Non validé | Publication de port et écoute sur `0.0.0.0` nécessaires |
-
-Une publication qui annoncerait OpenClaw « opérationnel » serait inexacte.
-
-## 8. Points de sécurité avant publication
-
-- Vérifier qu'aucun fichier ne contient de mot de passe, token ou clé : `.env`, `model.json` et les transcriptions sont exclus.
-- Remplacer le nom d'utilisateur Windows dans les chemins et captures d'écran.
-- Ne pas inclure le projet de trading ni ses fichiers.
