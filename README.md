@@ -48,7 +48,7 @@ __pycache__/
 .venv/
 ```
 
-`claude-config/settings.json` peut être versionné en version de référence, mais le reste du dossier (historique, mémoire) ne l'est pas. Le dépôt OpenClaw est cloné séparément : ne le versionne pas.
+`claude-config/settings.json`
 
 ## 4. Fichiers de configuration
 
@@ -160,7 +160,7 @@ taskkill /IM llama-server.exe /F 2>$null
 
 ### `scripts/check.ps1`
 
-Vérifie que chaque brique répond.
+Vérifie que chaque section répond.
 
 ```powershell
 Set-Location D:\ai-setup
@@ -198,7 +198,7 @@ Write-Host "Sauvegarde créée : $dest"
 
 ### `scripts/openclaw-config.ps1`
 
-À lancer après l'onboarding, une fois le Gateway démarré. Les valeurs sont à valider sur ton installation.
+À lancer après l'onboarding, une fois le Gateway démarré. Les valeurs sont à valider dans l'installation.
 
 ```powershell
 $ErrorActionPreference = "Stop"
