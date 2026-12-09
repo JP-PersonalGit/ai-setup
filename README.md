@@ -198,7 +198,7 @@ docker compose exec openclaw-gateway node dist/index.js models status
 
 ## 6. Démarche pas à pas
 
-1. Installer Docker Desktop (WSL 2, disque sur `D:\docker`), Ollama et Git.
+1. Installer Docker Desktop (WSL 2, pointer "Disk image location" sous `D:\docker`), Ollama et Git.
 2. Cloner le dépôt OpenClaw dans `ai-setup\openclaw\`.
 3. Lancer `scripts\setup.ps1`, puis redémarrer Windows.
 4. Construire les images :
