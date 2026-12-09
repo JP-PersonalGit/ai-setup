@@ -1,0 +1,60 @@
+services:
+  obsidian:
+    image: lscr.io/linuxserver/obsidian:latest
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Montreal
+      - CUSTOM_USER=admin
+      - PASSWORD=${OBSIDIAN_PASSWORD}
+    volumes:
+      - ./vault:/config/vault
+    ports:
+      - "127.0.0.1:3000:3000"
+    shm_size: "1gb"
+    security_opt:
+      - seccomp:unconfined
+    restart: unless-stopped
+
+  openclaw-gateway:
+    build:
+      context: ./openclaw
+      args:
+        OPENCLAW_IMAGE_PIP_PACKAGES: "streamlit pandas numpy plotly requests python-dotenv ta schedule apscheduler"
+    environment:
+      - TZ=America/Montreal
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN}
+    volumes:
+      - openclaw-home:/home/node/.openclaw
+      - ./vault:/vault
+      - D:/projets/openclaw-projects:/home/node/projects
+    ports:
+      - "127.0.0.1:18789:18789"
+      - "127.0.0.1:8000-8099:8000-8099"
+      - "127.0.0.1:8501:8501"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  claude-code:
+    build: ./claude
+    working_dir: /workspace
+    volumes:
+      - ./vault:/workspace
+      - ./claude-config:/home/node/.claude
+      - ./claude-config/settings.json:/home/node/.claude/settings.json:ro
+    environment:
+      - ANTHROPIC_BASE_URL=http://host.docker.internal:11434
+      - ANTHROPIC_AUTH_TOKEN=ollama
+      - ANTHROPIC_MODEL=gemma4-claude
+      - CLAUDE_CONFIG_DIR=/home/node/.claude
+      - CLAUDE_CODE_MAX_CONTEXT_TOKENS=32768
+      - CLAUDE_CODE_MAX_OUTPUT_TOKENS=4096
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stdin_open: true
+    tty: true
+    profiles: ["manual"]
+
+volumes:
+  openclaw-home:

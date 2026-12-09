@@ -1,0 +1,8 @@
+.env
+model.json
+vault/
+claude-config/
+openclaw/
+*.tgz
+__pycache__/
+.venv/
