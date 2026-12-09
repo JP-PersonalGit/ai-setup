@@ -1,0 +1,291 @@
+import sys, os
+import libtorrent as lt
+from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import (QApplication, QMainWindow, QTableWidget, QTableWidgetItem,
+    QToolBar, QFileDialog, QInputDialog, QProgressBar, QStatusBar, QHeaderView,
+    QAbstractItemView, QMessageBox, QWidget, QLabel, QVBoxLayout, QFrame,
+    QStackedWidget, QHBoxLayout)
+
+SAVE_PATH = os.path.expanduser("~/Downloads")
+STATES = ["En file", "Vérification", "Métadonnées", "Téléchargement", "Terminé",
+          "Partage", "Allocation", "Reprise"]
+COLS = ["Nom du torrent", "Taille", "Progression", "Téléchargement",
+        "Envoi", "Pairs", "État"]
+QSS = """
+QMainWindow, QWidget {
+    background: #101318;
+    color: #e8edf5;
+    font-family: "Segoe UI";
+    font-size: 13px;
+}
+QToolBar {
+    background: #171b22;
+    border: none;
+    border-bottom: 1px solid #292f3a;
+    spacing: 8px;
+    padding: 10px 18px;
+}
+QToolButton {
+    background: #222833;
+    border: 1px solid #343d4c;
+    border-radius: 7px;
+    padding: 8px 13px;
+    font-weight: 600;
+}
+QToolButton:hover { background: #2b3543; border-color: #50627a; }
+QToolButton:disabled { color: #697384; background: #1b2028; border-color: #292f3a; }
+QFrame#hero {
+    background: #171b22;
+    border: 1px solid #292f3a;
+    border-radius: 12px;
+}
+QLabel#title { font-size: 25px; font-weight: 700; color: #f2f5fa; }
+QLabel#subtitle { color: #9ba6b7; font-size: 13px; }
+QLabel#count {
+    background: #222b38;
+    color: #b8d7f4;
+    border: 1px solid #34465c;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-weight: 600;
+}
+QLabel#emptyTitle { font-size: 18px; font-weight: 600; color: #e8edf5; }
+QLabel#emptyHint { color: #9ba6b7; }
+QTableWidget {
+    background: #151920;
+    alternate-background-color: #191e26;
+    selection-background-color: #263d58;
+    border: 1px solid #292f3a;
+    border-radius: 10px;
+    outline: none;
+}
+QTableWidget::item { border-bottom: 1px solid #252b35; padding: 8px 10px; }
+QTableWidget::item:selected { color: #ffffff; }
+QHeaderView::section {
+    background: #1b2028;
+    border: none;
+    border-bottom: 1px solid #303744;
+    padding: 12px 10px;
+    color: #9ba6b7;
+    font-weight: 600;
+}
+QProgressBar {
+    border: 1px solid #303744;
+    background: #202630;
+    border-radius: 5px;
+    text-align: center;
+    min-height: 18px;
+    color: #e8edf5;
+    font-size: 11px;
+}
+QProgressBar::chunk { background: #3998e6; border-radius: 4px; }
+QStatusBar { background: #171b22; color: #aab4c3; border-top: 1px solid #292f3a; }
+"""
+
+def fmt_size(n):
+    for u in ("B", "KB", "MB", "GB", "TB"):
+        if n < 1024:
+            return f"{n:.1f} {u}"
+        n /= 1024
+    return f"{n:.1f} PB"
+
+def fmt_speed(n):
+    return fmt_size(n) + "/s"
+
+class Main(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("TorrentPy — Gestionnaire de torrents")
+        self.setMinimumSize(900, 560)
+        self.resize(1200, 720)
+        self.ses = lt.session({"listen_interfaces": "0.0.0.0:6881,[::]:6881"})
+        self.handles = []
+
+        tb = self.addToolBar("Actions")
+        tb.setMovable(False)
+        tb.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        for label, slot in [("＋  Ajouter un magnet", self.add_magnet),
+                            ("📂  Ouvrir un .torrent", self.add_files)]:
+            action = QAction(label, self)
+            action.triggered.connect(slot)
+            tb.addAction(action)
+        tb.addSeparator()
+        self.pause_action = QAction("⏯  Pause / Reprendre", self)
+        self.pause_action.triggered.connect(self.toggle)
+        tb.addAction(self.pause_action)
+        self.remove_action = QAction("🗑  Supprimer", self)
+        self.remove_action.triggered.connect(self.remove)
+        tb.addAction(self.remove_action)
+
+        self.table = QTableWidget(0, len(COLS))
+        self.table.setHorizontalHeaderLabels(COLS)
+        self.table.verticalHeader().hide()
+        self.table.verticalHeader().setDefaultSectionSize(48)
+        self.table.setAlternatingRowColors(True)
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.table.setShowGrid(False)
+        self.table.setSortingEnabled(False)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
+        self.table.setColumnWidth(2, 190)
+        for column in (3, 4, 5, 6):
+            self.table.horizontalHeader().setSectionResizeMode(
+                column, QHeaderView.ResizeToContents)
+        self.table.selectionModel().selectionChanged.connect(self.update_actions)
+
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self.table)
+        self.stack.addWidget(self.create_empty_state())
+        self.stack.setCurrentIndex(1)
+
+        hero = QFrame()
+        hero.setObjectName("hero")
+        hero_layout = QHBoxLayout(hero)
+        hero_layout.setContentsMargins(22, 18, 22, 18)
+        heading = QWidget()
+        heading_layout = QVBoxLayout(heading)
+        heading_layout.setContentsMargins(0, 0, 0, 0)
+        heading_layout.setSpacing(5)
+        title = QLabel("TorrentPy")
+        title.setObjectName("title")
+        subtitle = QLabel("Suivez vos téléchargements et partages en un coup d’œil.")
+        subtitle.setObjectName("subtitle")
+        heading_layout.addWidget(title)
+        heading_layout.addWidget(subtitle)
+        self.count_label = QLabel("0 torrent")
+        self.count_label.setObjectName("count")
+        hero_layout.addWidget(heading, 1)
+        hero_layout.addWidget(self.count_label, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        central = QWidget()
+        layout = QVBoxLayout(central)
+        layout.setContentsMargins(18, 16, 18, 12)
+        layout.setSpacing(14)
+        layout.addWidget(hero)
+        layout.addWidget(self.stack, 1)
+        self.setCentralWidget(central)
+
+        self.status = QStatusBar()
+        self.setStatusBar(self.status)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.refresh)
+        self.timer.start(1000)
+        self.update_actions()
+
+    def create_empty_state(self):
+        empty = QWidget()
+        layout = QVBoxLayout(empty)
+        layout.setContentsMargins(20, 40, 20, 40)
+        layout.setSpacing(9)
+        layout.addStretch()
+        title = QLabel("Votre liste est encore vide")
+        title.setObjectName("emptyTitle")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        hint = QLabel("Ajoutez un lien magnet ou ouvrez un fichier .torrent pour commencer.")
+        hint.setObjectName("emptyHint")
+        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(title)
+        layout.addWidget(hint)
+        layout.addStretch()
+        return empty
+
+    def add_magnet(self):
+        uri, ok = QInputDialog.getText(self, "Ajouter un magnet", "Lien magnet :")
+        if ok and uri.strip():
+            try:
+                p = lt.parse_magnet_uri(uri.strip())
+                p.save_path = SAVE_PATH
+                self.add(p)
+            except RuntimeError as e:
+                QMessageBox.warning(self, "Erreur", str(e))
+
+    def add_files(self):
+        paths, _ = QFileDialog.getOpenFileNames(self, "Ouvrir des .torrent", "", "Torrent (*.torrent)")
+        for path in paths:
+            try:
+                self.add({"ti": lt.torrent_info(path), "save_path": SAVE_PATH})
+            except RuntimeError as e:
+                QMessageBox.warning(self, "Erreur", f"{os.path.basename(path)} : {e}")
+
+    def add(self, params):
+        try:
+            self.handles.append(self.ses.add_torrent(params))
+        except RuntimeError:
+            self.status.showMessage("Torrent déjà présent", 3000)
+            return
+        self.rebuild()
+
+    def selected_rows(self):
+        return sorted({i.row() for i in self.table.selectionModel().selectedRows()})
+
+    def update_actions(self, *_):
+        has_selection = bool(self.selected_rows())
+        self.pause_action.setEnabled(has_selection)
+        self.remove_action.setEnabled(has_selection)
+
+    def toggle(self):
+        for r in self.selected_rows():
+            h = self.handles[r]
+            h.resume() if h.status().paused else h.pause()
+
+    def remove(self):
+        for r in reversed(self.selected_rows()):
+            self.ses.remove_torrent(self.handles.pop(r))
+        self.rebuild()
+
+    def rebuild(self):
+        self.table.setRowCount(0)
+        for _ in self.handles:
+            r = self.table.rowCount()
+            self.table.insertRow(r)
+            bar = QProgressBar()
+            bar.setRange(0, 1000)
+            self.table.setCellWidget(r, 2, bar)
+        self.stack.setCurrentIndex(0 if self.handles else 1)
+        self.update_actions()
+        self.refresh()
+
+    def set_text(self, r, c, text):
+        it = self.table.item(r, c)
+        if it is None:
+            self.table.setItem(r, c, QTableWidgetItem(text))
+        elif it.text() != text:
+            it.setText(text)
+
+    def refresh(self):
+        dl = ul = 0
+        for r, h in enumerate(self.handles):
+            if not h.is_valid():
+                continue
+            s = h.status()
+            dl += s.download_payload_rate
+            ul += s.upload_payload_rate
+            bar = self.table.cellWidget(r, 2)
+            bar.setValue(int(s.progress * 1000))
+            bar.setFormat(f"{s.progress * 100:.1f}%")
+            state = "Pause" if s.paused else STATES[min(s.state, len(STATES) - 1)]
+            self.set_text(r, 0, s.name or "Métadonnées en cours...")
+            self.set_text(r, 1, fmt_size(s.total_wanted))
+            self.set_text(r, 3, fmt_speed(s.download_payload_rate))
+            self.set_text(r, 4, fmt_speed(s.upload_payload_rate))
+            self.set_text(r, 5, f"{s.num_peers} ({s.num_seeds})")
+            self.set_text(r, 6, state)
+        self.status.showMessage(
+            f"↓  {fmt_speed(dl)}     ↑  {fmt_speed(ul)}     "
+            f"Torrents : {len(self.handles)}")
+        count = len(self.handles)
+        self.count_label.setText(f"{count} torrent" if count == 1
+                                 else f"{count} torrents")
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setStyleSheet(QSS)
+    w = Main()
+    w.show()
+    sys.exit(app.exec())

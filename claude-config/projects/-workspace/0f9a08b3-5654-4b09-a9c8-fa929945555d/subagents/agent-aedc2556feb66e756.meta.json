@@ -1,0 +1,1 @@
+{"agentType":"claude","isBuiltIn":true,"launchedWithDefaults":true,"description":"Extract text from a PDF and summarize it.","toolUseId":"call_4hum1p55","spawnDepth":1,"requestShape":"background","requestNonInteractive":true,"model":"gemma4-claude","modelNotNamed":true,"pickedEffortModel":"gemma4-claude"}

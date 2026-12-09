@@ -1,0 +1,1 @@
+{"agentType":"general-purpose","isBuiltIn":true,"description":"Search for the content of the PDF online.","toolUseId":"call_1tmnzd6q","parentAgentId":"aedc2556feb66e756","spawnDepth":2,"requestShape":"foreground","requestNonInteractive":true,"model":"gemma4-claude","modelNotNamed":true,"pickedEffortModel":"gemma4-claude","finished":true}

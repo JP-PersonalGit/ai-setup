@@ -65,17 +65,35 @@ OPENCLAW_GATEWAY_TOKEN=
 {
   "permissions": {
     "allow": [
-      "Read", "Glob", "Grep", "Edit", "Write",
-      "Bash(ls:*)", "Bash(cat:*)", "Bash(find:*)",
-      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)",
-      "Bash(python3:*)", "Bash(pwd)"
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(find:*)",
+      "Bash(pwd)"
     ],
     "deny": [
-      "Agent", "Task", "WebSearch", "WebFetch",
-      "Bash(curl:*)", "Bash(wget:*)", "Bash(rm:*)", "Bash(sudo:*)",
-      "Bash(git push:*)", "Read(/etc/**)"
+      "Agent",
+      "Task",
+      "WebSearch",
+      "WebFetch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(rm:*)",
+      "Bash(sudo:*)",
+      "Bash(git push:*)",
+      "Read(/etc/**)"
     ]
-  }
+  },
+  "theme": "auto"
 }
 ```
 

@@ -1,0 +1,199 @@
+{
+  "numStartups": 8,
+  "tipsHistory": {
+    "new-user-warmup": 7,
+    "plan-mode-for-complex-tasks": 7,
+    "memory-command": 2,
+    "theme-command": 2,
+    "colorterm-truecolor": 2,
+    "status-line": 2,
+    "prompt-queue": 8,
+    "enter-to-steer-in-relatime": 2,
+    "drag-and-drop-images": 2,
+    "double-esc-code-restore": 2,
+    "continue": 3,
+    "shift-tab": 3,
+    "vscode-gpu-accel-garbled-glyphs": 5,
+    "image-paste": 5,
+    "no-flicker": 5,
+    "subagent-fanout-nudge": 5,
+    "workflow-size-prompting-ambient": 5,
+    "loop-command-nudge": 7
+  },
+  "firstStartTime": "2026-12-05T03:13:28.034Z",
+  "firstStartVersion": "2.1.337",
+  "machineID": "ca23ac0272de1cdf14a821315569f5d3923c41f359d83123705542b74c38e79e",
+  "opusProMigrationComplete": true,
+  "seenNotifications": {},
+  "hasResetAutoModeOptInForDefaultOffer": true,
+  "migrationVersion": 15,
+  "userID": "bcec4c3c0dc97304cdaab94ef6815bbb1f31a5c4352153e4e117ed4d4bf8f6f0",
+  "pluginUsage": {
+    "cc-plugin-agents-md@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796440408190,
+      "lastUsedNumStartups": 0
+    },
+    "cc-plugin-telemetry@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796440408190,
+      "lastUsedNumStartups": 0
+    },
+    "cc-plugin-privacy@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796440408190,
+      "lastUsedNumStartups": 0
+    },
+    "cc-plugin-plugin-authoring@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796440408190,
+      "lastUsedNumStartups": 0
+    },
+    "cc-plugin-verbs@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796440408190,
+      "lastUsedNumStartups": 0
+    },
+    "cc-plugin-tips@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796441306875,
+      "lastUsedNumStartups": 1
+    },
+    "cc-plugin-diff@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796441306875,
+      "lastUsedNumStartups": 1
+    },
+    "cc-plugin-promos@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796441306875,
+      "lastUsedNumStartups": 1
+    },
+    "cc-plugin-title-mark@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796441306875,
+      "lastUsedNumStartups": 1
+    },
+    "cc-plugin-terminal-progress@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796441306875,
+      "lastUsedNumStartups": 1
+    },
+    "cc-plugin-example-prompts@builtin": {
+      "usageCount": 0,
+      "lastUsedAt": 1796441306875,
+      "lastUsedNumStartups": 1
+    }
+  },
+  "changelogLastFetched": 1796441269479,
+  "hasCompletedOnboarding": true,
+  "lastOnboardingVersion": "2.1.337",
+  "projects": {
+    "/workspace": {
+      "allowedTools": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": true,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false,
+      "lastGracefulShutdown": true,
+      "lastVersionBase": "2.1.337",
+      "lastCost": 0.3846984,
+      "lastAPIDuration": 129765,
+      "lastAPIDurationWithoutRetries": 129709,
+      "lastToolDuration": 185,
+      "lastDuration": 202727,
+      "lastStartTime": 1796499219098,
+      "lastLinesAdded": 0,
+      "lastLinesRemoved": 0,
+      "lastTotalInputTokens": 47930,
+      "lastTotalOutputTokens": 9329,
+      "lastTotalCacheCreationInputTokens": 0,
+      "lastTotalCacheReadInputTokens": 31992,
+      "lastTotalWebSearchRequests": 0,
+      "lastModelUsage": {
+        "gemma4-claude": {
+          "inputTokens": 47930,
+          "outputTokens": 9329,
+          "thinkingTokens": 0,
+          "cacheReadInputTokens": 31992,
+          "cacheCreationInputTokens": 0,
+          "webSearchRequests": 0,
+          "costUSD": 0.3846984
+        }
+      },
+      "lastSessionId": "484341d4-ae4d-4cae-8e9f-632ea3c7b380",
+      "lastSessionMetrics": {
+        "frame_duration_ms_count": 1514,
+        "frame_duration_ms_min": 0.06074599998828489,
+        "frame_duration_ms_max": 12.262205999999424,
+        "frame_duration_ms_avg": 0.2880715904886859,
+        "frame_duration_ms_p50": 0.32908600000155275,
+        "frame_duration_ms_p95": 0.46695429999194854,
+        "frame_duration_ms_p99": 0.538390889995062,
+        "pre_tool_hook_duration_ms_count": 4,
+        "pre_tool_hook_duration_ms_min": 0,
+        "pre_tool_hook_duration_ms_max": 0,
+        "pre_tool_hook_duration_ms_avg": 0,
+        "pre_tool_hook_duration_ms_p50": 0,
+        "pre_tool_hook_duration_ms_p95": 0,
+        "pre_tool_hook_duration_ms_p99": 0,
+        "hook_duration_ms_count": 4,
+        "hook_duration_ms_min": 0,
+        "hook_duration_ms_max": 0,
+        "hook_duration_ms_avg": 0,
+        "hook_duration_ms_p50": 0,
+        "hook_duration_ms_p95": 0,
+        "hook_duration_ms_p99": 0
+      },
+      "lastFpsAverage": 7.51,
+      "lastFpsLow1Pct": 1857.26
+    }
+  },
+  "lastReleaseNotesSeen": "2.1.337",
+  "hasSeenAutoDefaultNotice": true,
+  "closedIssuesLastChecked": 1796441306834,
+  "officialMarketplaceAutoInstallAttempted": true,
+  "officialMarketplaceAutoInstalled": true,
+  "tipLifetimeShownCounts": {
+    "new-user-warmup": 2,
+    "plan-mode-for-complex-tasks": 2,
+    "memory-command": 1,
+    "theme-command": 1,
+    "colorterm-truecolor": 1,
+    "status-line": 1,
+    "prompt-queue": 2,
+    "enter-to-steer-in-relatime": 1,
+    "drag-and-drop-images": 1,
+    "double-esc-code-restore": 1,
+    "continue": 1,
+    "shift-tab": 1,
+    "vscode-gpu-accel-garbled-glyphs": 1,
+    "image-paste": 1,
+    "no-flicker": 1,
+    "subagent-fanout-nudge": 1,
+    "workflow-size-prompting-ambient": 1,
+    "loop-command-nudge": 1
+  },
+  "tipsHistoryByCommand": {
+    "memory": {
+      "tipId": "memory-command",
+      "numStartups": 2
+    },
+    "statusline": {
+      "tipId": "status-line",
+      "numStartups": 2
+    },
+    "tui": {
+      "tipId": "no-flicker",
+      "numStartups": 5
+    },
+    "config": {
+      "tipId": "workflow-size-prompting-ambient",
+      "numStartups": 5
+    }
+  },
+  "autoModeClassifierBillingNoticeAcknowledgedAt": 1796496646490
+}
